@@ -350,7 +350,10 @@ NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
                     i++;
                 }
                 
-                CGFloat widthForIndex = [[self.segmentWidthsArray objectAtIndex:idx] floatValue];
+                CGFloat widthForIndex = 0;
+                if (idx < self.segmentWidthsArray.count) {
+                    widthForIndex = [[self.segmentWidthsArray objectAtIndex:idx] floatValue];
+                }
                 rect = CGRectMake(xOffset, y, widthForIndex, stringHeight);
                 fullRect = CGRectMake(xOffset, 0, widthForIndex, oldRect.size.height);
                 rectDiv = CGRectMake(xOffset - (self.verticalDividerWidth / 2), self.selectionIndicatorHeight * 2, self.verticalDividerWidth, self.frame.size.height - (self.selectionIndicatorHeight * 4));
@@ -753,9 +756,15 @@ NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
                     i++;
                 }
                 if (self.selectionStyle == HMSegmentedControlSelectionStyleTextWidthStripe) {
-                   return CGRectMake(selectedSegmentOffset + self.selectionIndicatorEdgeInsets.left + self.segmentEdgeInset.left, indicatorYOffset, [[self.segmentWidthsArray objectAtIndex:self.selectedSegmentIndex] floatValue] - self.selectionIndicatorEdgeInsets.right - self.segmentEdgeInset.left - self.segmentEdgeInset.right, self.selectionIndicatorHeight + self.selectionIndicatorEdgeInsets.bottom);
+                    if (self.selectedSegmentIndex < self.segmentWidthsArray.count) {
+                        return CGRectMake(selectedSegmentOffset + self.selectionIndicatorEdgeInsets.left + self.segmentEdgeInset.left, indicatorYOffset, [[self.segmentWidthsArray objectAtIndex:self.selectedSegmentIndex] floatValue] - self.selectionIndicatorEdgeInsets.right - self.segmentEdgeInset.left - self.segmentEdgeInset.right, self.selectionIndicatorHeight + self.selectionIndicatorEdgeInsets.bottom);
+                    }
+                   return CGRectMake(selectedSegmentOffset + self.selectionIndicatorEdgeInsets.left + self.segmentEdgeInset.left, indicatorYOffset, 0 - self.selectionIndicatorEdgeInsets.right - self.segmentEdgeInset.left - self.segmentEdgeInset.right, self.selectionIndicatorHeight + self.selectionIndicatorEdgeInsets.bottom);
                 } else {
-                    return CGRectMake(selectedSegmentOffset + self.selectionIndicatorEdgeInsets.left, indicatorYOffset, [[self.segmentWidthsArray objectAtIndex:self.selectedSegmentIndex] floatValue] - self.selectionIndicatorEdgeInsets.right, self.selectionIndicatorHeight + self.selectionIndicatorEdgeInsets.bottom);
+                    if (self.selectedSegmentIndex < self.segmentWidthsArray.count) {
+                        return CGRectMake(selectedSegmentOffset + self.selectionIndicatorEdgeInsets.left, indicatorYOffset, [[self.segmentWidthsArray objectAtIndex:self.selectedSegmentIndex] floatValue] - self.selectionIndicatorEdgeInsets.right, self.selectionIndicatorHeight + self.selectionIndicatorEdgeInsets.bottom);
+                    }
+                    return CGRectMake(selectedSegmentOffset + self.selectionIndicatorEdgeInsets.left, indicatorYOffset, 0 - self.selectionIndicatorEdgeInsets.right, self.selectionIndicatorHeight + self.selectionIndicatorEdgeInsets.bottom);
                 }
             }
             
@@ -777,8 +786,10 @@ NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
             
             i++;
         }
-        
-        return CGRectMake(selectedSegmentOffset, 0, [[self.segmentWidthsArray objectAtIndex:self.selectedSegmentIndex] floatValue], CGRectGetHeight(self.frame));
+        if (self.selectedSegmentIndex < self.segmentWidthsArray.count) {
+            return CGRectMake(selectedSegmentOffset, 0,  [[self.segmentWidthsArray objectAtIndex:self.selectedSegmentIndex] floatValue], CGRectGetHeight(self.frame));
+        }
+        return CGRectMake(selectedSegmentOffset, 0,  0, CGRectGetHeight(self.frame));
     }
     return CGRectMake(self.segmentWidth * self.selectedSegmentIndex, 0, self.segmentWidth, CGRectGetHeight(self.frame));
 }
@@ -973,7 +984,7 @@ NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
             i++;
         }
         
-        if (self.segmentWidthsArray.count > index) {
+        if (index < self.segmentWidthsArray.count) {
             rectForSelectedIndex = CGRectMake(offsetter,
                                               0,
                                               [[self.segmentWidthsArray objectAtIndex:index] floatValue],
