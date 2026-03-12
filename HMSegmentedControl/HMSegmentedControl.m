@@ -10,6 +10,16 @@
 #import <QuartzCore/QuartzCore.h>
 #import <math.h>
 
+
+CGFloat HMCurrentScreenScale(void) {
+    if (@available(iOS 26.0, *)) {
+        return [UITraitCollection currentTraitCollection].displayScale;
+    } else {
+        return [UIScreen mainScreen].scale;
+    }
+}
+
+
 NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
 
 @protocol HMAccessibilityDelegate <NSObject>
@@ -369,7 +379,7 @@ NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
                 titleLayer.truncationMode = kCATruncationEnd;
             }
             titleLayer.string = [self attributedTitleAtIndex:idx];
-            titleLayer.contentsScale = [[UIScreen mainScreen] scale];
+            titleLayer.contentsScale = HMCurrentScreenScale();
             titleLayer.backgroundColor = self.titleBackgroundColor.CGColor;
             titleLayer.cornerRadius = CGRectGetHeight(rect) * self.titleBackgroundRadius;
             
@@ -576,7 +586,7 @@ NSUInteger HMSegmentedControlNoSegment = (NSUInteger)-1;
             }
             
             [self.scrollView.layer addSublayer:imageLayer];
-            titleLayer.contentsScale = [[UIScreen mainScreen] scale];
+            titleLayer.contentsScale = HMCurrentScreenScale();
             [self.scrollView.layer addSublayer:titleLayer];
             
             if ([self.accessibilityElements count]<=idx) {
